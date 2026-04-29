@@ -1,0 +1,410 @@
+import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ProveedorScreen extends StatefulWidget {
+  const ProveedorScreen({super.key});
+
+  @override
+  State<ProveedorScreen> createState() => _ProveedorScreenState();
+}
+
+class _ProveedorScreenState extends State<ProveedorScreen> {
+  final TextEditingController _razonSocialController = TextEditingController();
+  final TextEditingController _rucController = TextEditingController();
+  final TextEditingController _direccionController = TextEditingController();
+  final TextEditingController _contactoController = TextEditingController();
+  final TextEditingController _correoController = TextEditingController();
+  final TextEditingController _busquedaController = TextEditingController();
+  String? _categoriaSeleccionada;
+  String? _idSeleccionado;
+
+  final List<String> _categorias = [
+    'Café en grano',
+    'Lácteos',
+    'Panadería',
+    'Insumos varios',
+  ];
+
+  @override
+  void dispose() {
+    _razonSocialController.dispose();
+    _rucController.dispose();
+    _direccionController.dispose();
+    _contactoController.dispose();
+    _correoController.dispose();
+    _busquedaController.dispose();
+    super.dispose();
+  }
+
+  bool _validarCampos() {
+    if (_razonSocialController.text.isEmpty ||
+        _rucController.text.isEmpty ||
+        _direccionController.text.isEmpty ||
+        _contactoController.text.isEmpty ||
+        _correoController.text.isEmpty ||
+        _categoriaSeleccionada == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Por favor, complete todos los campos"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+    return true;
+  }
+
+  void _limpiarFormulario() {
+    setState(() {
+      _razonSocialController.clear();
+      _rucController.clear();
+      _direccionController.clear();
+      _contactoController.clear();
+      _correoController.clear();
+      _categoriaSeleccionada = null;
+      _idSeleccionado = null;
+    });
+  }
+
+  Future<void> _createProveedor() async {
+    if (!_validarCampos()) return;
+    final datos = {
+      'razón_social': _razonSocialController.text.trim(),
+      'RUC': _rucController.text.trim(),
+      'dirección': _direccionController.text.trim(),
+      'contacto': _contactoController.text.trim(),
+      'correo_electronico': _correoController.text.trim(),
+      'categoria': _categoriaSeleccionada!,
+    };
+    try {
+      await FirebaseFirestore.instance.collection('Proveedor').add(datos);
+      _limpiarFormulario();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Proveedor agregado con éxito"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error al crear proveedor: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _updateProveedor(String id) async {
+    if (!_validarCampos()) return;
+    final datos = {
+      'razón_social': _razonSocialController.text.trim(),
+      'RUC': _rucController.text.trim(),
+      'dirección': _direccionController.text.trim(),
+      'contacto': _contactoController.text.trim(),
+      'correo_electronico': _correoController.text.trim(),
+      'categoria': _categoriaSeleccionada!,
+    };
+    try {
+      await FirebaseFirestore.instance
+          .collection('Proveedor')
+          .doc(id)
+          .update(datos);
+      _limpiarFormulario();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Proveedor actualizado con éxito"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error al actualizar proveedor: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _deleteProveedor(String id) async {
+    try {
+      await FirebaseFirestore.instance.collection('Proveedor').doc(id).delete();
+      if (_idSeleccionado == id) {
+        _limpiarFormulario();
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Proveedor eliminado con éxito"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error al eliminar proveedor: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Gestión de Proveedores'),
+        backgroundColor: Colors.brown[700],
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () => setState(() {}),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
+          children: [
+            Card(
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _razonSocialController,
+                      decoration: InputDecoration(
+                        labelText: 'Razón Social',
+                        prefixIcon: const Icon(Icons.business),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _rucController,
+                      decoration: InputDecoration(
+                        labelText: 'RUC',
+                        prefixIcon: const Icon(Icons.credit_card),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _direccionController,
+                      decoration: InputDecoration(
+                        labelText: 'Dirección',
+                        prefixIcon: const Icon(Icons.location_on),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _contactoController,
+                      decoration: InputDecoration(
+                        labelText: 'Contacto',
+                        prefixIcon: const Icon(Icons.person),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _correoController,
+                      decoration: InputDecoration(
+                        labelText: 'Correo Electrónico',
+                        prefixIcon: const Icon(Icons.email),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      keyboardType: TextInputType.emailAddress,
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _categoriaSeleccionada,
+                      items: _categorias.map((String categoria) {
+                        return DropdownMenuItem<String>(
+                          value: categoria,
+                          child: Text(categoria),
+                        );
+                      }).toList(),
+                      onChanged: (value) =>
+                          setState(() => _categoriaSeleccionada = value),
+                      decoration: InputDecoration(
+                        labelText: 'Categoría',
+                        prefixIcon: const Icon(Icons.category),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      isExpanded: true,
+                      hint: const Text('Seleccione una categoría'),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        icon: Icon(
+                          _idSeleccionado == null ? Icons.add : Icons.save,
+                        ),
+                        label: Text(
+                          _idSeleccionado == null
+                              ? 'Agregar Proveedor'
+                              : 'Actualizar Proveedor',
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _idSeleccionado == null
+                              ? Colors.green[700]
+                              : Colors.blue[700],
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: () {
+                          if (_idSeleccionado == null) {
+                            _createProveedor();
+                          } else {
+                            _updateProveedor(_idSeleccionado!);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Lista de Proveedores',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.brown,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _busquedaController,
+              decoration: InputDecoration(
+                labelText: 'Buscar por razón social',
+                prefixIcon: const Icon(Icons.search),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onChanged: (value) => setState(() {}),
+            ),
+            const SizedBox(height: 10),
+            StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('Proveedor')
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text('No hay proveedores registrados.'),
+                  );
+                }
+                final proveedoresFiltrados = snapshot.data!.docs.where((
+                  proveedor,
+                ) {
+                  final data = proveedor.data() as Map<String, dynamic>;
+                  final razonSocial =
+                      data['razón_social']?.toString().toLowerCase() ?? '';
+                  final busqueda = _busquedaController.text.toLowerCase();
+                  return razonSocial.contains(busqueda);
+                }).toList();
+
+                if (proveedoresFiltrados.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'No se encontraron proveedores con esa razón social.',
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: proveedoresFiltrados.map((proveedor) {
+                    final data = proveedor.data() as Map<String, dynamic>;
+                    return Card(
+                      elevation: 2,
+                      margin: const EdgeInsets.symmetric(vertical: 6),
+                      child: ListTile(
+                        leading: const CircleAvatar(
+                          backgroundColor: Colors.brown,
+                          child: Icon(
+                            Icons.local_shipping,
+                            color: Colors.white,
+                          ),
+                        ),
+                        title: Text(
+                          data['razón_social'] ?? 'Sin nombre',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('RUC: ${data['RUC'] ?? '---'}'),
+                            Text('Categoría: ${data['categoria'] ?? '---'}'),
+                            Text('Contacto: ${data['contacto'] ?? '---'}'),
+                            Text(
+                              'Correo: ${data['correo_electronico'] ?? '---'}',
+                            ),
+                          ],
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit, color: Colors.blue),
+                              onPressed: () {
+                                setState(() {
+                                  _idSeleccionado = proveedor.id;
+                                  _razonSocialController.text =
+                                      data['razón_social'] ?? '';
+                                  _rucController.text = data['RUC'] ?? '';
+                                  _direccionController.text =
+                                      data['dirección'] ?? '';
+                                  _contactoController.text =
+                                      data['contacto'] ?? '';
+                                  _correoController.text =
+                                      data['correo_electronico'] ?? '';
+                                  // Validar que la categoría exista en la lista
+                                  _categoriaSeleccionada =
+                                      _categorias.contains(data['categoria'])
+                                      ? data['categoria']
+                                      : null;
+                                });
+                              },
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () => _deleteProveedor(proveedor.id),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

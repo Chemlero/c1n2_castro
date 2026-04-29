@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "971637064773",
+    "project_id": "c1n2-castro",
+    "storage_bucket": "c1n2-castro.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:971637064773:android:4ee968c35118497f6fcf2c",
+        "android_client_info": {
+          "package_name": "com.example.c1n2_castro"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDYgvQjuAuOkmcQmcw-EDGGL313X2_ydA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
