@@ -35,15 +35,23 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
   }
 
   bool _esNombreValido(String nombre) {
-    // Solo permite letras y espacios
-    final regex = RegExp(r'^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]+$');
-    return regex.hasMatch(nombre);
+    // Verifica que el nombre no esté vacío y tenga al menos 3 palabras
+    final palabras = nombre.trim().split(' ');
+    return palabras.length >= 3 &&
+        palabras.every((palabra) => palabra.isNotEmpty);
   }
 
   bool _esDniValido(String dni) {
     // Solo permite números y debe tener exactamente 8 cifras
     final regex = RegExp(r'^\d{8}$');
     return regex.hasMatch(dni);
+  }
+
+  bool _esFechaValida(DateTime? fecha) {
+    // Verifica que la fecha no sea nula y no sea posterior a la fecha actual
+    if (fecha == null) return false;
+    final ahora = DateTime.now();
+    return fecha.isBefore(ahora) || fecha.isAtSameMomentAs(ahora);
   }
 
   bool _validarCampos() {
@@ -61,11 +69,11 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
       return false;
     }
 
-    // Validar que el nombre solo contenga letras y espacios
+    // Validar que el nombre tenga al menos 3 palabras
     if (!_esNombreValido(_nombreController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("El nombre solo debe contener letras y espacios"),
+          content: Text("El nombre debe contener al menos 3 palabras"),
           backgroundColor: Colors.red,
         ),
       );
@@ -77,6 +85,19 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("El DNI debe tener exactamente 8 cifras numéricas"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    // Validar que la fecha de ingreso sea válida y no posterior a la actual
+    if (!_esFechaValida(_fechaIngreso)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "La fecha de ingreso debe ser válida y no posterior al día de hoy",
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -244,7 +265,7 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                         fillColor: const Color(0xFFEA8B33),
                       ),
                       keyboardType: TextInputType.number,
-                      maxLength: 8, // Limitar a 8 caracteres
+                      maxLength: 8,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(

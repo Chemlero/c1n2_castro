@@ -36,6 +36,17 @@ class _ProductoScreenState extends State<ProductoScreen> {
     super.dispose();
   }
 
+  bool _esNombreValido(String nombre) {
+    // Verifica que el nombre no esté vacío y tenga al menos 3 caracteres
+    return nombre.isNotEmpty && nombre.length >= 3;
+  }
+
+  bool _esPrecioValido(String precio) {
+    // Verifica que el precio sea un número válido y positivo
+    final numero = double.tryParse(precio);
+    return numero != null && numero > 0;
+  }
+
   bool _esNumeroValido(String texto) {
     // Verifica si el texto es un número válido (entero o decimal)
     if (texto.isEmpty) return false;
@@ -57,11 +68,22 @@ class _ProductoScreenState extends State<ProductoScreen> {
       return false;
     }
 
-    // Validar que el precio sea un número válido
-    if (!_esNumeroValido(_precioController.text)) {
+    // Validar nombre (mínimo 3 caracteres)
+    if (!_esNombreValido(_nombreController.text)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("El precio debe ser un número válido"),
+          content: Text("El nombre debe tener al menos 3 caracteres"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    // Validar que el precio sea un número positivo
+    if (!_esPrecioValido(_precioController.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("El precio debe ser un número positivo"),
           backgroundColor: Colors.red,
         ),
       );

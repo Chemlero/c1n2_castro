@@ -49,6 +49,12 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
     return regex.hasMatch(telefono);
   }
 
+  bool _esEmailValido(String email) {
+    // Verifica que el email tenga un formato válido (con @ y .)
+    final regex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+    return regex.hasMatch(email);
+  }
+
   bool _validarCampos() {
     if (_razonSocialController.text.isEmpty ||
         _rucController.text.isEmpty ||
@@ -82,6 +88,19 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
         const SnackBar(
           content: Text(
             "El contacto debe tener exactamente 9 dígitos numéricos",
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    // Validar email (formato válido)
+    if (!_esEmailValido(_correoController.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "El correo debe tener un formato válido (ejemplo: proveedor@gmail.com)",
           ),
           backgroundColor: Colors.red,
         ),
@@ -238,7 +257,7 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         fillColor: const Color(0xFFEA8B33),
                       ),
                       keyboardType: TextInputType.number,
-                      maxLength: 11, // Limitar a 11 caracteres
+                      maxLength: 11,
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -266,7 +285,7 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         fillColor: const Color(0xFFEA8B33),
                       ),
                       keyboardType: TextInputType.phone,
-                      maxLength: 9, // Limitar a 9 caracteres
+                      maxLength: 9,
                     ),
                     const SizedBox(height: 12),
                     TextField(
