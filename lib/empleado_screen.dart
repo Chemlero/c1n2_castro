@@ -18,8 +18,12 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
   bool _estado = true;
   String? _idSeleccionado;
 
-  // Lista con mayúscula inicial para coincidir con los datos de Firestore
-  final List<String> _areas = ['Barista', 'Caja', 'Cocina', 'Administración'];
+  final List<String> _areas = [
+    'Ventas',
+    'Almacén',
+    'Logística',
+    'Administración',
+  ];
 
   @override
   void dispose() {
@@ -28,6 +32,18 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
     _cargoController.dispose();
     _busquedaController.dispose();
     super.dispose();
+  }
+
+  bool _esNombreValido(String nombre) {
+    // Solo permite letras y espacios
+    final regex = RegExp(r'^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ\s]+$');
+    return regex.hasMatch(nombre);
+  }
+
+  bool _esDniValido(String dni) {
+    // Solo permite números y debe tener exactamente 8 cifras
+    final regex = RegExp(r'^\d{8}$');
+    return regex.hasMatch(dni);
   }
 
   bool _validarCampos() {
@@ -44,6 +60,29 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
       );
       return false;
     }
+
+    // Validar que el nombre solo contenga letras y espacios
+    if (!_esNombreValido(_nombreController.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("El nombre solo debe contener letras y espacios"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    // Validar que el DNI tenga exactamente 8 cifras
+    if (!_esDniValido(_dniController.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("El DNI debe tener exactamente 8 cifras numéricas"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
     return true;
   }
 
@@ -159,7 +198,7 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gestión de Personal'),
-        backgroundColor: Colors.brown[700],
+        backgroundColor: const Color(0xFFF3B940),
         centerTitle: true,
         actions: [
           IconButton(
@@ -168,12 +207,14 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
           ),
         ],
       ),
+      backgroundColor: const Color(0xFFF3B940),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12.0),
         child: Column(
           children: [
             Card(
               elevation: 4,
+              color: const Color(0xFFEEA23A),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -186,6 +227,8 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -197,8 +240,11 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                       keyboardType: TextInputType.number,
+                      maxLength: 8, // Limitar a 8 caracteres
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
@@ -217,6 +263,8 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                       isExpanded: true,
                       hint: const Text('Seleccione un área'),
@@ -230,6 +278,8 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -239,6 +289,7 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                         _fechaIngreso == null
                             ? 'Selecciona fecha de ingreso'
                             : 'Fecha de ingreso: ${_fechaIngreso!.day}/${_fechaIngreso!.month}/${_fechaIngreso!.year}',
+                        style: const TextStyle(color: Colors.black),
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.calendar_today),
@@ -258,16 +309,16 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                       child: ElevatedButton.icon(
                         icon: Icon(
                           _idSeleccionado == null ? Icons.add : Icons.save,
+                          color: Colors.white,
                         ),
                         label: Text(
                           _idSeleccionado == null
                               ? 'Agregar Empleado'
                               : 'Actualizar Empleado',
+                          style: const TextStyle(color: Colors.white),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _idSeleccionado == null
-                              ? Colors.green[700]
-                              : Colors.blue[700],
+                          backgroundColor: const Color(0xFF32667F),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         onPressed: () {
@@ -289,7 +340,7 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.brown,
+                color: Colors.black,
               ),
             ),
             const SizedBox(height: 10),
@@ -301,6 +352,8 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
+                filled: true,
+                fillColor: const Color(0xFFEA8B33),
               ),
               onChanged: (value) => setState(() {}),
             ),
@@ -316,7 +369,10 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No hay empleados registrados.'),
+                    child: Text(
+                      'No hay empleados registrados.',
+                      style: TextStyle(color: Colors.black),
+                    ),
                   );
                 }
                 final empleadosFiltrados = snapshot.data!.docs.where((
@@ -331,7 +387,10 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                 if (empleadosFiltrados.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No se encontraron empleados con ese nombre.'),
+                    child: Text(
+                      'No se encontraron empleados con ese nombre.',
+                      style: TextStyle(color: Colors.black),
+                    ),
                   );
                 }
 
@@ -348,25 +407,42 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                     return Card(
                       elevation: 2,
                       margin: const EdgeInsets.symmetric(vertical: 6),
+                      color: const Color(0xFFEEA23A),
                       child: ListTile(
                         leading: const CircleAvatar(
-                          backgroundColor: Colors.brown,
+                          backgroundColor: Color(0xFF32667F),
                           child: Icon(Icons.person, color: Colors.white),
                         ),
                         title: Text(
                           data['nombre'] ?? 'Sin nombre',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
                         ),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('DNI: ${data['DNI'] ?? '---'}'),
-                            Text('Área: ${data['area'] ?? '---'}'),
-                            Text('Cargo: ${data['cargo'] ?? '---'}'),
+                            Text(
+                              'DNI: ${data['DNI'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
+                            Text(
+                              'Área: ${data['area'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
+                            Text(
+                              'Cargo: ${data['cargo'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
                             Text(
                               'Ingreso: ${fechaIngreso.day}/${fechaIngreso.month}/${fechaIngreso.year}',
+                              style: const TextStyle(color: Colors.black),
                             ),
-                            Text(data['estado'] ? 'Activo' : 'Inactivo'),
+                            Text(
+                              data['estado'] ? 'Activo' : 'Inactivo',
+                              style: const TextStyle(color: Colors.black),
+                            ),
                           ],
                         ),
                         trailing: Row(
@@ -379,7 +455,6 @@ class _EmpleadoScreenState extends State<EmpleadoScreen> {
                                   _idSeleccionado = empleado.id;
                                   _nombreController.text = data['nombre'] ?? '';
                                   _dniController.text = data['DNI'] ?? '';
-                                  // Validar que el área exista en la lista
                                   _areaSeleccionada =
                                       _areas.contains(data['area'])
                                       ? data['area']

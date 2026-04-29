@@ -19,9 +19,10 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
   String? _idSeleccionado;
 
   final List<String> _categorias = [
-    'Café en grano',
-    'Lácteos',
-    'Panadería',
+    'Herramientas',
+    'Materiales de construcción',
+    'Pinturas',
+    'Equipos eléctricos',
     'Insumos varios',
   ];
 
@@ -34,6 +35,18 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
     _correoController.dispose();
     _busquedaController.dispose();
     super.dispose();
+  }
+
+  bool _esRucValido(String ruc) {
+    // Verifica que el RUC tenga exactamente 11 dígitos numéricos
+    final regex = RegExp(r'^\d{11}$');
+    return regex.hasMatch(ruc);
+  }
+
+  bool _esTelefonoValido(String telefono) {
+    // Verifica que el contacto sea un número de teléfono válido (exactamente 9 dígitos)
+    final regex = RegExp(r'^\d{9}$');
+    return regex.hasMatch(telefono);
   }
 
   bool _validarCampos() {
@@ -51,6 +64,31 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
       );
       return false;
     }
+
+    // Validar RUC (11 dígitos numéricos)
+    if (!_esRucValido(_rucController.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("El RUC debe tener exactamente 11 dígitos numéricos"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    // Validar contacto (exactamente 9 dígitos)
+    if (!_esTelefonoValido(_contactoController.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "El contacto debe tener exactamente 9 dígitos numéricos",
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
     return true;
   }
 
@@ -154,7 +192,7 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gestión de Proveedores'),
-        backgroundColor: Colors.brown[700],
+        backgroundColor: const Color(0xFFF3B940),
         centerTitle: true,
         actions: [
           IconButton(
@@ -163,12 +201,14 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
           ),
         ],
       ),
+      backgroundColor: const Color(0xFFF3B940),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12.0),
         child: Column(
           children: [
             Card(
               elevation: 4,
+              color: const Color(0xFFEEA23A),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -181,6 +221,8 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -192,8 +234,11 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                       keyboardType: TextInputType.number,
+                      maxLength: 11, // Limitar a 11 caracteres
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -204,18 +249,24 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: _contactoController,
                       decoration: InputDecoration(
-                        labelText: 'Contacto',
-                        prefixIcon: const Icon(Icons.person),
+                        labelText: 'Contacto (Teléfono)',
+                        prefixIcon: const Icon(Icons.phone),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
+                      keyboardType: TextInputType.phone,
+                      maxLength: 9, // Limitar a 9 caracteres
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -226,6 +277,8 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                       keyboardType: TextInputType.emailAddress,
                     ),
@@ -246,6 +299,8 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                       isExpanded: true,
                       hint: const Text('Seleccione una categoría'),
@@ -256,16 +311,16 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                       child: ElevatedButton.icon(
                         icon: Icon(
                           _idSeleccionado == null ? Icons.add : Icons.save,
+                          color: Colors.white,
                         ),
                         label: Text(
                           _idSeleccionado == null
                               ? 'Agregar Proveedor'
                               : 'Actualizar Proveedor',
+                          style: const TextStyle(color: Colors.white),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _idSeleccionado == null
-                              ? Colors.green[700]
-                              : Colors.blue[700],
+                          backgroundColor: const Color(0xFF32667F),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         onPressed: () {
@@ -287,7 +342,7 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.brown,
+                color: Colors.black,
               ),
             ),
             const SizedBox(height: 10),
@@ -299,6 +354,8 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
+                filled: true,
+                fillColor: const Color(0xFFEA8B33),
               ),
               onChanged: (value) => setState(() {}),
             ),
@@ -314,7 +371,10 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No hay proveedores registrados.'),
+                    child: Text(
+                      'No hay proveedores registrados.',
+                      style: TextStyle(color: Colors.black),
+                    ),
                   );
                 }
                 final proveedoresFiltrados = snapshot.data!.docs.where((
@@ -332,6 +392,7 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                     padding: EdgeInsets.all(16),
                     child: Text(
                       'No se encontraron proveedores con esa razón social.',
+                      style: TextStyle(color: Colors.black),
                     ),
                   );
                 }
@@ -342,9 +403,10 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                     return Card(
                       elevation: 2,
                       margin: const EdgeInsets.symmetric(vertical: 6),
+                      color: const Color(0xFFEEA23A),
                       child: ListTile(
                         leading: const CircleAvatar(
-                          backgroundColor: Colors.brown,
+                          backgroundColor: Color(0xFF32667F),
                           child: Icon(
                             Icons.local_shipping,
                             color: Colors.white,
@@ -352,16 +414,29 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                         ),
                         title: Text(
                           data['razón_social'] ?? 'Sin nombre',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
                         ),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('RUC: ${data['RUC'] ?? '---'}'),
-                            Text('Categoría: ${data['categoria'] ?? '---'}'),
-                            Text('Contacto: ${data['contacto'] ?? '---'}'),
+                            Text(
+                              'RUC: ${data['RUC'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
+                            Text(
+                              'Categoría: ${data['categoria'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
+                            Text(
+                              'Contacto: ${data['contacto'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
                             Text(
                               'Correo: ${data['correo_electronico'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
                             ),
                           ],
                         ),
@@ -382,7 +457,6 @@ class _ProveedorScreenState extends State<ProveedorScreen> {
                                       data['contacto'] ?? '';
                                   _correoController.text =
                                       data['correo_electronico'] ?? '';
-                                  // Validar que la categoría exista en la lista
                                   _categoriaSeleccionada =
                                       _categorias.contains(data['categoria'])
                                       ? data['categoria']

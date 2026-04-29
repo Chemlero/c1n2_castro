@@ -11,41 +11,74 @@ class ProductoScreen extends StatefulWidget {
 class _ProductoScreenState extends State<ProductoScreen> {
   final TextEditingController _nombreController = TextEditingController();
   final TextEditingController _precioController = TextEditingController();
+  final TextEditingController _marcaController = TextEditingController();
+  final TextEditingController _stockController = TextEditingController();
   final TextEditingController _busquedaController = TextEditingController();
   String? _categoriaSeleccionada;
-  String? _tamanoSeleccionado;
   bool _disponibilidad = true;
   String? _idSeleccionado;
 
-  // Listas con mayúsculas iniciales para coincidir con los datos de Firestore
   final List<String> _categorias = [
-    'Cafés calientes',
-    'Cafés fríos',
-    'Postres',
-    'Snacks',
-    'Bebidas frías',
+    'Herramientas manuales',
+    'Herramientas eléctricas',
+    'Materiales de construcción',
+    'Pintura',
+    'Electricidad',
   ];
-
-  final List<String> _tamanos = ['Pequeño', 'Mediano', 'Grande'];
 
   @override
   void dispose() {
     _nombreController.dispose();
     _precioController.dispose();
+    _marcaController.dispose();
+    _stockController.dispose();
     _busquedaController.dispose();
     super.dispose();
+  }
+
+  bool _esNumeroValido(String texto) {
+    // Verifica si el texto es un número válido (entero o decimal)
+    if (texto.isEmpty) return false;
+    return double.tryParse(texto) != null;
   }
 
   bool _validarCampos() {
     if (_nombreController.text.isEmpty ||
         _precioController.text.isEmpty ||
-        _categoriaSeleccionada == null ||
-        _tamanoSeleccionado == null) {
+        _marcaController.text.isEmpty ||
+        _stockController.text.isEmpty ||
+        _categoriaSeleccionada == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Por favor, complete todos los campos")),
+        const SnackBar(
+          content: Text("Por favor, complete todos los campos obligatorios"),
+          backgroundColor: Colors.red,
+        ),
       );
       return false;
     }
+
+    // Validar que el precio sea un número válido
+    if (!_esNumeroValido(_precioController.text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("El precio debe ser un número válido"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    // Validar que el stock sea un número entero válido
+    if (int.tryParse(_stockController.text) == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("El stock debe ser un número entero válido"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
     return true;
   }
 
@@ -53,8 +86,9 @@ class _ProductoScreenState extends State<ProductoScreen> {
     setState(() {
       _nombreController.clear();
       _precioController.clear();
+      _marcaController.clear();
+      _stockController.clear();
       _categoriaSeleccionada = null;
-      _tamanoSeleccionado = null;
       _disponibilidad = true;
       _idSeleccionado = null;
     });
@@ -65,8 +99,9 @@ class _ProductoScreenState extends State<ProductoScreen> {
     final datos = {
       'nombre': _nombreController.text,
       'categoria': _categoriaSeleccionada!,
-      'tamaño': _tamanoSeleccionado!,
+      'marca': _marcaController.text,
       'precio': double.parse(_precioController.text),
+      'stock': int.parse(_stockController.text),
       'disponibilidad': _disponibilidad,
     };
     try {
@@ -93,8 +128,9 @@ class _ProductoScreenState extends State<ProductoScreen> {
     final datos = {
       'nombre': _nombreController.text,
       'categoria': _categoriaSeleccionada!,
-      'tamaño': _tamanoSeleccionado!,
+      'marca': _marcaController.text,
       'precio': double.parse(_precioController.text),
+      'stock': int.parse(_stockController.text),
       'disponibilidad': _disponibilidad,
     };
     try {
@@ -146,7 +182,7 @@ class _ProductoScreenState extends State<ProductoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gestión de Productos'),
-        backgroundColor: Colors.brown[700],
+        backgroundColor: const Color(0xFFF3B940),
         centerTitle: true,
         actions: [
           IconButton(
@@ -155,12 +191,14 @@ class _ProductoScreenState extends State<ProductoScreen> {
           ),
         ],
       ),
+      backgroundColor: const Color(0xFFF3B940),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12.0),
         child: Column(
           children: [
             Card(
               elevation: 4,
+              color: const Color(0xFFEEA23A),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -169,10 +207,12 @@ class _ProductoScreenState extends State<ProductoScreen> {
                       controller: _nombreController,
                       decoration: InputDecoration(
                         labelText: 'Nombre del producto',
-                        prefixIcon: const Icon(Icons.coffee),
+                        prefixIcon: const Icon(Icons.inventory),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -192,30 +232,24 @@ class _ProductoScreenState extends State<ProductoScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                       isExpanded: true,
                       hint: const Text('Seleccione una categoría'),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      value: _tamanoSeleccionado,
-                      items: _tamanos.map((String tamano) {
-                        return DropdownMenuItem<String>(
-                          value: tamano,
-                          child: Text(tamano),
-                        );
-                      }).toList(),
-                      onChanged: (value) =>
-                          setState(() => _tamanoSeleccionado = value),
+                    TextField(
+                      controller: _marcaController,
                       decoration: InputDecoration(
-                        labelText: 'Tamaño/Presentación',
-                        prefixIcon: const Icon(Icons.straighten),
+                        labelText: 'Marca',
+                        prefixIcon: const Icon(Icons.branding_watermark),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
-                      isExpanded: true,
-                      hint: const Text('Seleccione un tamaño'),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -226,6 +260,24 @@ class _ProductoScreenState extends State<ProductoScreen> {
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
+                      ),
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _stockController,
+                      decoration: InputDecoration(
+                        labelText: 'Stock disponible',
+                        prefixIcon: const Icon(Icons.storage),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFFEA8B33),
                       ),
                       keyboardType: TextInputType.number,
                     ),
@@ -243,16 +295,16 @@ class _ProductoScreenState extends State<ProductoScreen> {
                       child: ElevatedButton.icon(
                         icon: Icon(
                           _idSeleccionado == null ? Icons.add : Icons.save,
+                          color: Colors.white,
                         ),
                         label: Text(
                           _idSeleccionado == null
                               ? 'Agregar Producto'
                               : 'Actualizar Producto',
+                          style: const TextStyle(color: Colors.white),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _idSeleccionado == null
-                              ? Colors.green[700]
-                              : Colors.blue[700],
+                          backgroundColor: const Color(0xFF32667F),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         onPressed: () {
@@ -274,7 +326,7 @@ class _ProductoScreenState extends State<ProductoScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Colors.brown,
+                color: Colors.black,
               ),
             ),
             const SizedBox(height: 10),
@@ -286,6 +338,8 @@ class _ProductoScreenState extends State<ProductoScreen> {
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
+                filled: true,
+                fillColor: const Color(0xFFEA8B33),
               ),
               onChanged: (value) => setState(() {}),
             ),
@@ -301,7 +355,10 @@ class _ProductoScreenState extends State<ProductoScreen> {
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No hay productos registrados.'),
+                    child: Text(
+                      'No hay productos registrados.',
+                      style: TextStyle(color: Colors.black),
+                    ),
                   );
                 }
                 final productosFiltrados = snapshot.data!.docs.where((
@@ -316,7 +373,10 @@ class _ProductoScreenState extends State<ProductoScreen> {
                 if (productosFiltrados.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Text('No se encontraron productos con ese nombre.'),
+                    child: Text(
+                      'No se encontraron productos con ese nombre.',
+                      style: TextStyle(color: Colors.black),
+                    ),
                   );
                 }
 
@@ -326,27 +386,43 @@ class _ProductoScreenState extends State<ProductoScreen> {
                     return Card(
                       elevation: 2,
                       margin: const EdgeInsets.symmetric(vertical: 6),
+                      color: const Color(0xFFEEA23A),
                       child: ListTile(
                         leading: const CircleAvatar(
-                          backgroundColor: Colors.brown,
-                          child: Icon(Icons.coffee_maker, color: Colors.white),
+                          backgroundColor: Color(0xFF32667F),
+                          child: Icon(Icons.inventory, color: Colors.white),
                         ),
                         title: Text(
                           data['nombre'] ?? 'Sin nombre',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
                         ),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Categoría: ${data['categoria'] ?? '---'}'),
-                            Text('Tamaño: ${data['tamaño'] ?? '---'}'),
                             Text(
-                              'Precio: S/. ${data['precio']?.toStringAsFixed(2) ?? '0.00'}',
+                              'Categoría: ${data['categoria'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
                             ),
                             Text(
-                              data['disponibilidad']
+                              'Marca: ${data['marca'] ?? '---'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
+                            Text(
+                              'Precio: S/. ${data['precio']?.toStringAsFixed(2) ?? '0.00'}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
+                            Text(
+                              'Stock: ${data['stock'] ?? 0}',
+                              style: const TextStyle(color: Colors.black),
+                            ),
+                            Text(
+                              data['disponibilidad'] == true
                                   ? 'Disponible'
                                   : 'No disponible',
+                              style: const TextStyle(color: Colors.black),
                             ),
                           ],
                         ),
@@ -359,18 +435,15 @@ class _ProductoScreenState extends State<ProductoScreen> {
                                 setState(() {
                                   _idSeleccionado = producto.id;
                                   _nombreController.text = data['nombre'] ?? '';
-                                  // Validar que la categoría exista en la lista
                                   _categoriaSeleccionada =
                                       _categorias.contains(data['categoria'])
                                       ? data['categoria']
                                       : null;
-                                  // Validar que el tamaño exista en la lista
-                                  _tamanoSeleccionado =
-                                      _tamanos.contains(data['tamano'])
-                                      ? data['tamano']
-                                      : null;
+                                  _marcaController.text = data['marca'] ?? '';
                                   _precioController.text =
                                       data['precio']?.toString() ?? '';
+                                  _stockController.text =
+                                      data['stock']?.toString() ?? '';
                                   _disponibilidad =
                                       data['disponibilidad'] ?? true;
                                 });
